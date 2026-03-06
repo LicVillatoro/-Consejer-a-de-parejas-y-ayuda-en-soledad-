@@ -1,0 +1,36 @@
+import streamlit as st
+import google.generativeai as genai
+
+# Configuración de la página
+st.set_page_config(page_title="Tu Consultor de Bienestar", page_icon="🌿")
+st.title("🌿 Espacio de Apoyo Personal")
+st.markdown("Un lugar seguro para hablar, desahogarte y encontrar claridad.")
+
+# Conectar con la IA (Aquí pondrás tu clave gratuita de Google AI Studio)
+genai.configure(api_key="TU_API_KEY_AQUI")
+model = genai.GenerativeModel('gemini-1.5-flash')
+
+# El "Cerebro" que redactamos antes
+system_prompt = "Actúa como un consultor experto en relaciones humanas... (Pega aquí todo el prompt anterior)"
+
+# Memoria del chat
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+# Mostrar mensajes anteriores
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+# Entrada del usuario
+if prompt := st.chat_input("¿Qué tienes en mente hoy?"):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    # Respuesta de la IA
+    with st.chat_message("assistant"):
+        full_prompt = f"{system_prompt}\n\nHistorial: {st.session_state.messages}\nUsuario: {prompt}"
+        response = model.generate_content(full_prompt)
+        st.markdown(response.text)
+        st.session_state.messages.append({"role": "assistant", "content": response.text})
